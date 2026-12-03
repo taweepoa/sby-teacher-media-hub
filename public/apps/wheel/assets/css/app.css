@@ -343,6 +343,14 @@ body.stage-on .app-topbar, body.stage-on .app-sidebar { visibility: hidden; }
 .number-stage.is-stage .num-ball.big { width: min(46vh, 46vw); height: min(46vh, 46vw); font-size: min(20vh, 18vw); }
 .number-stage.is-stage .num-name { font-size: clamp(1.5rem, 3vw, 3rem); }
 .number-stage.is-stage .num-ball:not(.big) { width: clamp(110px, 10vw, 170px); height: clamp(110px, 10vw, 170px); font-size: clamp(2.6rem, 4vw, 4.2rem); }
+.num-wheel-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.num-wheel-host { max-width: min(480px, calc(100vh - 290px), 100%); }
+.number-stage.is-stage .num-wheel-host { max-width: min(76vh, 76vw, calc(100vh - 210px)); }
+.num-wheel-res { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 36px; text-align: center; font-weight: 800; font-size: 1.05rem; }
+.num-wheel-res .nwr-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: #881337; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .45); font-variant-numeric: tabular-nums; }
+.num-wheel-res .nwr-pill small { font-weight: 700; color: #475569; font-size: .86rem; }
+.num-wheel-note { font-size: .78rem; opacity: .88; text-align: center; }
+.number-stage.is-stage .num-wheel-res { font-size: clamp(1.1rem, 2vw, 1.8rem); }
 
 /* จับฉลาก */
 .prize-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 18px; align-items: start; }

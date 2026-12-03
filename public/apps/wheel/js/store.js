@@ -50,7 +50,7 @@
             wheel: { removed: {}, round: {} },
             prizes: [],
             prizeSession: null,
-            numberSession: { min: 1, max: 35, count: 1, unique: true, drawn: [] },
+            numberSession: { min: 1, max: 35, count: 1, unique: true, display: 'ball', drawn: [] },
             history: [],
             settings: {
                 noRepeat: true,
@@ -171,6 +171,7 @@
             max: Math.round(clamp(ns.max, -1e9, 1e9, 35)),
             count: Math.round(clamp(ns.count, 1, 500, 1)),
             unique: ns.unique !== false,
+            display: ns.display === 'wheel' ? 'wheel' : 'ball',
             drawn: (Array.isArray(ns.drawn) ? ns.drawn : []).map(Number).filter(Number.isFinite).slice(-5000),
         };
 
