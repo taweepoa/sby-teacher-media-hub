@@ -624,6 +624,37 @@
         syncTimer = setTimeout(() => pushAppDataToCloud(currentApp), 1200);
     }
 
+    function dismissWelcomeModalIfOpen() {
+        if (window.Store && typeof Store.setMeta === 'function') {
+            Store.setMeta({ dismissedWelcome: true });
+        }
+        try {
+            if (window.Swal && typeof Swal.isVisible === 'function' && Swal.isVisible()) {
+                const popup = typeof Swal.getPopup === 'function' ? Swal.getPopup() : null;
+                const text = popup ? (popup.textContent || '') : '';
+                if (text.includes('ยินดีต้อนรับ') && text.includes('ทดลองด้วยข้อมูลตัวอย่าง')) {
+                    // ป้องกัน else branch ของ welcome() พาเปลี่ยนหน้าจากหน้าแรกเมื่อปิด Modal อัตโนมัติหลังซิงค์ข้อมูลจาก Cloud
+                    const origGo = window.App && typeof App.go === 'function' ? App.go : null;
+                    if (origGo) {
+                        let restored = false;
+                        const restore = () => {
+                            if (restored) return;
+                            restored = true;
+                            if (window.App && App.go === guardedGo) App.go = origGo;
+                        };
+                        const guardedGo = function () {
+                            restore();
+                            if (window.App && typeof App.render === 'function') App.render();
+                        };
+                        App.go = guardedGo;
+                        setTimeout(restore, 0);
+                    }
+                    Swal.close();
+                }
+            }
+        } catch (e) { /* ignore */ }
+    }
+
     function refreshAppView(d) {
         if (!window.Store) return;
         if (typeof Store.replaceAll === 'function') {
@@ -680,6 +711,9 @@
             }
             applyMasterRosterToApp(currentApp.id, copy, roster);
             refreshAppView(copy);
+            if (window.Store && typeof Store.isEmpty === 'function' && !Store.isEmpty()) {
+                dismissWelcomeModalIfOpen();
+            }
             if (window.U && U.toast) {
                 U.toast(`ซิงค์ข้อมูลโรงเรียนและรายชื่อนักเรียนส่วนกลาง (${(roster.classes || []).length} ห้องเรียน) เรียบร้อยแล้ว`, { type: 'ok', ms: 4000 });
             }
@@ -704,6 +738,9 @@
                 const copy = JSON.parse(JSON.stringify(Store.data));
                 if (applyMasterRosterToApp(currentApp.id, copy, localRoster)) {
                     refreshAppView(copy);
+                    if (typeof Store.isEmpty === 'function' && !Store.isEmpty()) {
+                        dismissWelcomeModalIfOpen();
+                    }
                 }
             } finally {
                 isPulling = false;
@@ -738,13 +775,19 @@
             if (appRes.ok) {
                 const aJson = await appRes.json();
                 let shouldPush = false;
+                let hydratedFromCloud = false;
                 isPulling = true;
                 try {
                     if (aJson.ok && aJson.data) {
+                        hydratedFromCloud = true;
                         const cloudData = aJson.data;
-                        const cloudUpdated = cloudData.updatedAt ? new Date(cloudData.updatedAt).getTime() || 0 : 0;
+                        const cloudTsStr = cloudData.updatedAt || aJson.updatedAt || '';
+                        const cloudUpdated = cloudTsStr ? new Date(cloudTsStr).getTime() || 0 : 0;
 
-                        if (initialLocalEmpty || cloudUpdated >= initialLocalUpdated) {
+                        if (initialLocalEmpty || !initialLocalUpdated || cloudUpdated >= initialLocalUpdated) {
+                            if (!cloudData.updatedAt && aJson.updatedAt) {
+                                cloudData.updatedAt = aJson.updatedAt;
+                            }
                             if (roster && applyMasterRosterToApp(currentApp.id, cloudData, roster)) {
                                 shouldPush = true;
                             }
@@ -769,6 +812,9 @@
                     }
                 } finally {
                     isPulling = false;
+                }
+                if (hydratedFromCloud || (window.Store && typeof Store.isEmpty === 'function' && !Store.isEmpty())) {
+                    dismissWelcomeModalIfOpen();
                 }
                 setSyncState('synced', 'ซิงค์ออนไลน์พร้อมใช้งาน');
                 // หากบน Cloud ยังไม่มีข้อมูลของแอปนี้ หรือ Master Roster มีการปรับรายการห้อง/รหัสนักเรียน ให้ซิงค์ app_states ขึ้น Cloud

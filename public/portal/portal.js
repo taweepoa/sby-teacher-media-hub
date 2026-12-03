@@ -18,6 +18,7 @@
             id: 'vs-random-picker',
             slug: 'wheel',
             storageKey: 'vs_random_picker.data.v1',
+            metaKey: 'vs_random_picker.meta.v1',
             tag: 'ระบบสุ่ม & จัดกลุ่ม',
             name: 'วงล้อสุ่มรายชื่อนักเรียน',
             desc: 'สุ่มชื่อด้วยวงล้อเรขาคณิต สุ่มจับกลุ่มคละเพศชาย-หญิง สุ่มลำดับนำเสนอ สุ่มตัวเลข จับฉลากของรางวัล และสุ่มผังที่นั่งในชั้นเรียน',
@@ -32,6 +33,7 @@
             id: 'vs-class-points',
             slug: 'class-points',
             storageKey: 'vs_class_points.data.v1',
+            metaKey: 'vs_class_points.meta.v1',
             tag: 'บริหารจัดการชั้นเรียน',
             name: 'กระดานแต้มพฤติกรรมห้องเรียน',
             desc: 'สะสมแต้มความดีและทักษะเชิงบวก รายบุคคลและรายกลุ่ม แลกของรางวัลในชั้นเรียน พร้อมกราฟสถิติและรายงานสรุปพฤติกรรม',
@@ -46,6 +48,7 @@
             id: 'vs-millionaire-quiz',
             slug: 'millionaire',
             storageKey: 'vs_millionaire_quiz.data.v1',
+            metaKey: 'vs_millionaire_quiz.meta.v1',
             tag: 'เกมแข่งขันตอบคำถาม',
             name: 'เกมเศรษฐีตอบคำถามหน้าชั้นเรียน',
             desc: 'เกมตอบคำถามไต่ระดับคะแนน 15 ขั้น พร้อมตัวช่วย 50:50 โหวตถามเพื่อนในห้อง เปลี่ยนคำถาม และระบบออกเกียรติบัตรอัตโนมัติ',
@@ -60,6 +63,7 @@
             id: 'vs-memory-game',
             slug: 'memory',
             storageKey: 'vs_memory_game.data.v1',
+            metaKey: 'vs_memory_game.meta.v1',
             tag: 'เกมฝึกสมอง & ทบทวนบทเรียน',
             name: 'เกมจับคู่ความจำและเกมทายใจ',
             desc: 'เกมเปิดไพ่จับคู่ คำ-ความหมาย ภาพ-คำ โจทย์-คำตอบ รวมถึงโหมดลากเส้นจับคู่ โหมดทายใจ และกล่องสุ่มรางวัลหน้าชั้นเรียน',
@@ -74,6 +78,7 @@
             id: 'vs-snake-ladder-quiz',
             slug: 'snake-ladder',
             storageKey: 'vs_snake_ladder_quiz.data.v1',
+            metaKey: 'vs_snake_ladder_quiz.meta.v1',
             tag: 'เกมกระดาน',
             name: 'เกมบันไดงูตอบคำถามหน้าชั้นเรียน',
             desc: 'ทอยลูกเต๋าเดินบนกระดานบันไดงู ตกช่องคำถามต้องตอบให้ทันเวลา ตอบถูกเดินหน้า ตอบผิดถอยหลัง แข่งขันได้สูงสุดหลายทีมพร้อมกัน',
@@ -88,6 +93,7 @@
             id: 'vs-buzzer',
             slug: 'buzzer',
             storageKey: 'vs_buzzer.data.v1',
+            metaKey: 'vs_buzzer.meta.v1',
             tag: 'แข่งขันความไวหน้าชั้นเรียน',
             name: 'ระบบกดปุ่มตอบเร็ว (Buzzer)',
             desc: 'เปลี่ยนคีย์บอร์ดหรือหน้าจอสัมผัสเป็นปุ่มกดชิงสิทธิ์ตอบคำถาม รองรับ 2–8 ทีม จับเวลาตอบ ตัดคะแนนเมื่อตอบผิด หรือโยนสิทธิ์ให้ทีมอื่น',
@@ -102,6 +108,7 @@
             id: 'vs-classroom-timer',
             slug: 'timer',
             storageKey: 'vs_classroom_timer.data.v1',
+            metaKey: 'vs_classroom_timer.meta.v1',
             tag: 'เครื่องมือควบคุมเวลา & ชั้นเรียน',
             name: 'นาฬิกาจับเวลาหน้าชั้นเรียน',
             desc: 'นาฬิกาจับเวลาขนาดใหญ่สำหรับจอโปรเจกเตอร์ ตั้งชุดจับเวลาหลายช่วงต่อเนื่อง ตารางออดคาบเรียน และไฟจราจรวัดระดับเสียงดังผ่านไมโครโฟน',
@@ -116,6 +123,7 @@
             id: 'vs-bingo-maker',
             slug: 'bingo',
             storageKey: 'vs_bingo_maker.data.v1',
+            metaKey: 'vs_bingo_maker.meta.v1',
             tag: 'เกมทบทวนคำศัพท์ & สร้างการ์ด',
             name: 'เกมบิงโกคำศัพท์และสร้างการ์ดอัตโนมัติ',
             desc: 'สร้างชุดคำศัพท์/คำถาม-คำตอบ สุ่มการ์ดบิงโก 3×3, 4×4, 5×5 อัตโนมัติไม่ซ้ำใบ พิมพ์การ์ด A4 พร้อมจอเรียกคำหน้าชั้นเรียน ตรวจบิงโกอัตโนมัติ และออกรายงาน .docx',
@@ -130,6 +138,7 @@
             id: 'vs-team-quiz',
             slug: 'team-quiz',
             storageKey: 'vs_team_quiz.data.v1',
+            metaKey: 'vs_team_quiz.meta.v1',
             tag: 'แข่งขันตอบคำถาม 2 หน้าจอ',
             name: 'เกมตอบคำถามแข่งขันแบบทีม',
             desc: 'จัดการแข่งขันตอบคำถามแบบทีมพร้อมจอควบคุมครูและจอแสดงผลโปรเจกเตอร์แยกอิสระ รองรับคำถามปรนัย/อัตนัยพร้อมรูปภาพ ปุ่มกดออด 1–8 ทีม คีย์ลัดรีโมต และออกรายงาน .docx',
@@ -306,7 +315,7 @@
                 state.user = json.teacher;
                 localStorage.setItem(TOKEN_KEY, state.token);
                 localStorage.setItem(USER_KEY, JSON.stringify(state.user));
-                await fetchCloudRoster();
+                await Promise.all([fetchCloudRoster(), fetchCloudAppStates()]);
                 if (state.user.role === 'admin') await fetchAdminTeachers();
                 syncRosterToAllLocalApps();
                 renderHeaderUser();
@@ -402,10 +411,67 @@
         } catch (e) { /* use local cache */ }
     }
 
+    function markAppWelcomeDismissed(app) {
+        if (!app || !app.metaKey) return;
+        try {
+            const rawMeta = localStorage.getItem(app.metaKey);
+            const meta = rawMeta ? JSON.parse(rawMeta) : {};
+            if (!meta.dismissedWelcome) {
+                meta.dismissedWelcome = true;
+                localStorage.setItem(app.metaKey, JSON.stringify(meta));
+            }
+        } catch (e) { /* ignore */ }
+    }
+
+    async function fetchCloudAppStates() {
+        if (!state.token) return;
+        try {
+            const res = await fetch('/api/app-data', {
+                headers: { 'Authorization': `Bearer ${state.token}` },
+            });
+            if (!res.ok) return;
+            const json = await res.json();
+            if (!json.ok || !json.states || typeof json.states !== 'object') return;
+
+            APPS.forEach((app) => {
+                const entry = json.states[app.id];
+                if (!entry || !entry.data || typeof entry.data !== 'object') return;
+                try {
+                    const cloudData = entry.data;
+                    const cloudTsStr = cloudData.updatedAt || entry.updatedAt || '';
+                    const cloudUpdated = cloudTsStr ? (new Date(cloudTsStr).getTime() || 0) : 0;
+
+                    const localRaw = localStorage.getItem(app.storageKey);
+                    let localUpdated = 0;
+                    if (localRaw) {
+                        try {
+                            const localData = JSON.parse(localRaw);
+                            if (localData && localData.updatedAt) {
+                                localUpdated = new Date(localData.updatedAt).getTime() || 0;
+                            }
+                        } catch (e) {
+                            localUpdated = 0;
+                        }
+                    }
+
+                    // เขียนทับ localStorage เมื่อเครื่องนี้ยังไม่มีข้อมูล / ข้อมูลเดิมยังไม่มีเวลาอัปเดต / หรือข้อมูลบน Cloud ใหม่กว่าหรือเท่ากับ
+                    if (!localRaw || !localUpdated || cloudUpdated >= localUpdated) {
+                        if (!cloudData.updatedAt && entry.updatedAt) {
+                            cloudData.updatedAt = entry.updatedAt;
+                        }
+                        localStorage.setItem(app.storageKey, JSON.stringify(cloudData));
+                    }
+                    // แอปนี้มีข้อมูลตั้งค่าอยู่แล้วบน Cloud -> ไม่ต้องแสดงหน้าต่างต้อนรับให้โหลดข้อมูลตัวอย่างซ้ำ
+                    markAppWelcomeDismissed(app);
+                } catch (e) { /* ignore malformed entry */ }
+            });
+        } catch (e) { /* offline fallback */ }
+    }
+
     async function pushCloudRoster() {
         saveLocalRoster(state.roster);
-        // ซิงค์เข้า localStorage ของทั้ง 7 แอปในเครื่องนี้ทันทีด้วย
-        syncRosterToAllLocalApps();
+        // ซิงค์เข้า localStorage ของทั้ง 9 แอปในเครื่องนี้ทันทีด้วย
+        syncRosterToAllLocalApps({ touchUpdatedAt: true });
 
         if (!state.token) return true;
         try {
@@ -424,10 +490,11 @@
     }
 
     /**
-     * ซิงค์ข้อมูลโรงเรียนและรายชื่อนักเรียนส่วนกลางเข้าสู่ LocalStorage ของทั้ง 7 แอปทันที
+     * ซิงค์ข้อมูลโรงเรียนและรายชื่อนักเรียนส่วนกลางเข้าสู่ LocalStorage ของทั้ง 9 แอปทันที
      * พร้อมลบห้องเรียนที่ถูกลบออกจากแอปย่อย (vs-random-picker และ vs-class-points) และรักษาฟิลด์ code
      */
-    function syncRosterToAllLocalApps() {
+    function syncRosterToAllLocalApps(options = {}) {
+        const touchUpdatedAt = !!options.touchUpdatedAt;
         const sp = state.roster.schoolProfile || {};
         const classes = Array.isArray(state.roster.classes) ? state.roster.classes : [];
 
@@ -435,6 +502,7 @@
             try {
                 const raw = localStorage.getItem(app.storageKey);
                 const d = raw ? JSON.parse(raw) : { app: app.id, schemaVersion: 1, updatedAt: '' };
+                const prevUpdatedAt = d.updatedAt || '';
                 d.school = Object.assign({}, d.school || {}, {
                     name: sp.name || 'โรงเรียนส่วนบุญโญปถัมภ์ ลำพูน',
                     agency: sp.agency || 'สำนักงานเขตพื้นที่การศึกษามัธยมศึกษาลำปาง ลำพูน',
@@ -596,7 +664,11 @@
                     }
                 }
 
-                d.updatedAt = raw ? new Date().toISOString() : '';
+                if (classes.length > 0 && (app.id === 'vs-random-picker' || app.id === 'vs-class-points')) {
+                    markAppWelcomeDismissed(app);
+                }
+
+                d.updatedAt = touchUpdatedAt && prevUpdatedAt ? new Date().toISOString() : prevUpdatedAt;
                 localStorage.setItem(app.storageKey, JSON.stringify(d));
             } catch (e) { /* ignore */ }
         });
@@ -1967,6 +2039,7 @@
                         APPS.forEach((app) => {
                             if (json.apps[app.id]) {
                                 localStorage.setItem(app.storageKey, JSON.stringify(json.apps[app.id]));
+                                markAppWelcomeDismissed(app);
                             }
                         });
                     }
@@ -2239,7 +2312,7 @@
                 if (json.authenticated && json.teacher) {
                     state.user = json.teacher;
                     localStorage.setItem(USER_KEY, JSON.stringify(state.user));
-                    await fetchCloudRoster();
+                    await Promise.all([fetchCloudRoster(), fetchCloudAppStates()]);
                     if (state.user.role === 'admin') await fetchAdminTeachers();
                     syncRosterToAllLocalApps();
                 } else {
