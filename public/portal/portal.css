@@ -630,6 +630,322 @@ body {
 .sby-badge-amber { background: #fef3c7; color: #b45309; }
 .sby-badge-red { background: #ffe4e6; color: #be123c; }
 
+/* ---------- Grade-Level & Room Grid Browser (Master Roster) ---------- */
+.sby-roster-browser {
+    background: #f8fafc;
+    border: 1px solid var(--sby-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+}
+
+.sby-grade-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.sby-grade-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sby-grade-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+}
+
+.sby-grade-tab:hover {
+    border-color: var(--sby-navy-700);
+    color: var(--sby-navy-800);
+    background: #f1f5f9;
+}
+
+.sby-grade-tab.has-active-room {
+    border-color: #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.sby-grade-tab.active {
+    background: var(--sby-navy-800);
+    border-color: var(--sby-navy-800);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(13, 37, 124, 0.22);
+}
+
+.sby-grade-cnt {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.sby-grade-tab.has-active-room .sby-grade-cnt {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.sby-grade-tab.active .sby-grade-cnt {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.sby-room-search-wrap {
+    position: relative;
+    flex: 0 1 240px;
+    min-width: 190px;
+}
+
+.sby-room-search-wrap i.sby-rs-ic {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.sby-room-search {
+    width: 100%;
+    padding: 7px 30px 7px 32px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--sby-text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sby-room-search:focus {
+    outline: none;
+    border-color: var(--sby-navy-700);
+    box-shadow: 0 0 0 3px rgba(21, 53, 168, 0.12);
+}
+
+.sby-room-search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sby-room-search-clear:hover {
+    background: #cbd5e1;
+    color: #0f172a;
+}
+
+.sby-room-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #64748b;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.sby-room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+    gap: 8px;
+}
+
+.sby-room-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid #dbe2ec;
+    background: #ffffff;
+    color: var(--sby-navy-900);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    min-width: 0;
+}
+
+.sby-room-chip:hover {
+    border-color: var(--sby-navy-700);
+    background: #eff6ff;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(13, 37, 124, 0.1);
+}
+
+.sby-room-chip.active {
+    background: var(--sby-navy-800);
+    border-color: var(--sby-navy-800);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(13, 37, 124, 0.28);
+}
+
+.sby-room-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sby-room-chip-cnt {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sby-room-chip.active .sby-room-chip-cnt {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.sby-room-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.sby-room-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--sby-navy-800);
+    margin-bottom: 8px;
+    padding: 4px 8px;
+    background: #e2e8f0;
+    border-radius: 7px;
+}
+
+.sby-room-group-head span:last-child {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.sby-room-empty {
+    text-align: center;
+    padding: 18px 12px;
+    color: #64748b;
+    font-size: 13.5px;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 1px dashed #cbd5e1;
+}
+
+/* Admin Pull Modal: Grade Tabs & Compact Checkbox Grid */
+.sby-adm-grade-tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.sby-adm-grade-btn {
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.sby-adm-grade-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+.sby-adm-grade-btn.active {
+    background: var(--sby-navy-800);
+    border-color: var(--sby-navy-800);
+    color: #ffffff;
+}
+
+.sby-adm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 7px;
+    max-height: 340px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px;
+    background: #f8fafc;
+}
+
+.sby-adm-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background 0.14s ease;
+    min-width: 0;
+}
+
+.sby-adm-card:hover {
+    border-color: #93c5fd;
+    background: #f8fafc;
+}
+
+.sby-adm-card.checked {
+    border-color: var(--sby-navy-800);
+    background: #eff6ff;
+}
+
 /* ---------- Login Modal / Gate ---------- */
 .sby-login-gate {
     max-width: 540px;

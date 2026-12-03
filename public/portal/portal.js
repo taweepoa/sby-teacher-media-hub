@@ -199,6 +199,8 @@
         roster: loadLocalRoster(),
         teachers: loadLocalTeachers(),
         activeClassId: '',
+        rosterGradeFilter: '',
+        rosterSearchQuery: '',
     };
 
     try {
@@ -213,6 +215,71 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function parseClassLevel(name) {
+        const raw = String(name || '').trim();
+        const mThai = raw.match(/^(?:มัธยมศึกษาปีที่|ม\.?)\s*(\d+)\s*(?:[\/\-]\s*(\d+))?/i);
+        if (mThai) {
+            const grade = Number(mThai[1]);
+            const room = mThai[2] != null ? Number(mThai[2]) : 0;
+            return {
+                groupKey: `ม.${grade}`,
+                groupLabel: `ม.${grade}`,
+                groupOrder: 100 + grade,
+                roomNum: room,
+                raw,
+            };
+        }
+        const pThai = raw.match(/^(?:ประถมศึกษาปีที่|ป\.?)\s*(\d+)\s*(?:[\/\-]\s*(\d+))?/i);
+        if (pThai) {
+            const grade = Number(pThai[1]);
+            const room = pThai[2] != null ? Number(pThai[2]) : 0;
+            return {
+                groupKey: `ป.${grade}`,
+                groupLabel: `ป.${grade}`,
+                groupOrder: 10 + grade,
+                roomNum: room,
+                raw,
+            };
+        }
+        return {
+            groupKey: 'อื่นๆ',
+            groupLabel: 'อื่นๆ',
+            groupOrder: 999,
+            roomNum: 0,
+            raw,
+        };
+    }
+
+    function compareClassNames(a, b) {
+        const pa = parseClassLevel(typeof a === 'string' ? a : (a && a.name));
+        const pb = parseClassLevel(typeof b === 'string' ? b : (b && b.name));
+        if (pa.groupOrder !== pb.groupOrder) return pa.groupOrder - pb.groupOrder;
+        if (pa.roomNum !== pb.roomNum) return pa.roomNum - pb.roomNum;
+        return pa.raw.localeCompare(pb.raw, 'th', { numeric: true });
+    }
+
+    function groupClassesByGrade(classList) {
+        const sorted = [...(classList || [])].sort(compareClassNames);
+        const map = new Map();
+        sorted.forEach((cls) => {
+            const info = parseClassLevel(cls && cls.name);
+            if (!map.has(info.groupKey)) {
+                map.set(info.groupKey, {
+                    key: info.groupKey,
+                    label: info.groupLabel,
+                    order: info.groupOrder,
+                    classes: [],
+                    totalStudents: 0,
+                });
+            }
+            const g = map.get(info.groupKey);
+            g.classes.push(cls);
+            g.totalStudents += (cls && cls.students && cls.students.length) || 0;
+        });
+        const groups = Array.from(map.values()).sort((a, b) => a.order - b.order);
+        return { sorted, groups };
     }
 
     function loadLocalRoster() {
@@ -496,7 +563,9 @@
     function syncRosterToAllLocalApps(options = {}) {
         const touchUpdatedAt = !!options.touchUpdatedAt;
         const sp = state.roster.schoolProfile || {};
-        const classes = Array.isArray(state.roster.classes) ? state.roster.classes : [];
+        const classes = Array.isArray(state.roster.classes)
+            ? [...state.roster.classes].sort(compareClassNames)
+            : [];
 
         APPS.forEach((app) => {
             try {
@@ -908,8 +977,79 @@
     function renderRosterTab(container) {
         const sp = state.roster.schoolProfile || {};
         const classes = state.roster.classes || [];
-        if (!state.activeClassId && classes[0]) state.activeClassId = classes[0].id;
-        const activeClass = classes.find((c) => c.id === state.activeClassId) || classes[0] || null;
+        const { sorted: sortedClasses, groups: gradeGroups } = groupClassesByGrade(classes);
+        if (!state.activeClassId && sortedClasses[0]) state.activeClassId = sortedClasses[0].id;
+        const activeClass = sortedClasses.find((c) => c.id === state.activeClassId) || sortedClasses[0] || null;
+        const activeClassGrade = activeClass ? parseClassLevel(activeClass.name).groupKey : '';
+
+        if (
+            !state.rosterGradeFilter
+            || (state.rosterGradeFilter !== 'ALL' && !gradeGroups.some((g) => g.key === state.rosterGradeFilter))
+        ) {
+            state.rosterGradeFilter = activeClassGrade || (gradeGroups[0] ? gradeGroups[0].key : 'ALL');
+        }
+
+        const totalAllStudents = sortedClasses.reduce((sum, c) => sum + ((c.students && c.students.length) || 0), 0);
+
+        const renderRoomChip = (c) => {
+            const isAct = activeClass && activeClass.id === c.id;
+            return `
+                <button type="button" class="sby-room-chip${isAct ? ' active' : ''}" data-select-class="${esc(c.id)}" title="ห้อง ${esc(c.name)} (${(c.students || []).length} คน)">
+                    <span class="sby-room-chip-name">${esc(c.name)}</span>
+                    <span class="sby-room-chip-cnt">${(c.students || []).length} คน</span>
+                </button>
+            `;
+        };
+
+        const renderRoomAreaHtml = (rawQuery) => {
+            const q = String(rawQuery || '').trim().toLowerCase();
+            if (q) {
+                const matched = sortedClasses.filter((c) => {
+                    const hay = `${c.name || ''} ${c.note || ''}`.toLowerCase();
+                    return hay.includes(q);
+                });
+                if (!matched.length) {
+                    return `<div class="sby-room-empty"><i class="fas fa-magnifying-glass"></i> ไม่พบห้องเรียนที่ตรงกับคำค้นหา "${esc(rawQuery.trim())}"</div>`;
+                }
+                return `
+                    <div class="sby-room-meta-bar">
+                        <span>ผลการค้นหา <b>"${esc(rawQuery.trim())}"</b> พบ <b>${matched.length}</b> ห้อง จากทั้งหมด ${sortedClasses.length} ห้อง</span>
+                    </div>
+                    <div class="sby-room-grid">${matched.map(renderRoomChip).join('')}</div>
+                `;
+            }
+
+            if (state.rosterGradeFilter === 'ALL') {
+                return `
+                    <div class="sby-room-meta-bar">
+                        <span>แสดงทั้งหมด <b>${sortedClasses.length} ห้อง</b> (${gradeGroups.length} ระดับชั้น • รวม ${totalAllStudents.toLocaleString()} คน)</span>
+                    </div>
+                    <div class="sby-room-groups">
+                        ${gradeGroups.map((g) => `
+                            <div>
+                                <div class="sby-room-group-head">
+                                    <span><i class="fas fa-layer-group"></i> ระดับชั้น ${esc(g.label)}</span>
+                                    <span>${g.classes.length} ห้อง • ${g.totalStudents.toLocaleString()} คน</span>
+                                </div>
+                                <div class="sby-room-grid">${g.classes.map(renderRoomChip).join('')}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            const curGroup = gradeGroups.find((g) => g.key === state.rosterGradeFilter) || gradeGroups[0];
+            if (!curGroup) return '';
+            return `
+                <div class="sby-room-meta-bar">
+                    <span>ระดับชั้น <b>${esc(curGroup.label)}</b> — <b>${curGroup.classes.length} ห้อง</b> (รวม ${curGroup.totalStudents.toLocaleString()} คน)</span>
+                    ${activeClass && activeClassGrade !== curGroup.key
+                        ? `<span>กำลังดูรายชื่อของห้อง <b>${esc(activeClass.name)}</b> (คลิกเลือกห้องด้านล่างเพื่อสลับ)</span>`
+                        : ''}
+                </div>
+                <div class="sby-room-grid">${curGroup.classes.map(renderRoomChip).join('')}</div>
+            `;
+        };
 
         container.innerHTML = `
             <div class="sby-panel">
@@ -979,15 +1119,41 @@
                     </div>
                 </div>
 
-                <!-- แถบเลือกห้องเรียน -->
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-                    ${classes.map((c) => `
-                        <button type="button" class="sby-btn ${activeClass && activeClass.id === c.id ? 'sby-btn-primary' : 'sby-btn-outline'} sby-btn-sm" data-select-class="${esc(c.id)}">
-                            <i class="fas fa-door-open"></i>
-                            <span>${esc(c.name)} (${(c.students || []).length} คน)</span>
-                        </button>
-                    `).join('')}
-                </div>
+                ${sortedClasses.length ? `
+                    <!-- แถบเลือกห้องเรียนแยกตามระดับชั้น + ค้นหาห้อง -->
+                    <div class="sby-roster-browser">
+                        <div class="sby-grade-toolbar">
+                            <div class="sby-grade-tabs" role="tablist" aria-label="เลือกระดับชั้น">
+                                ${gradeGroups.map((g) => {
+                                    const isSel = state.rosterGradeFilter === g.key;
+                                    const hasActive = !isSel && activeClassGrade === g.key;
+                                    return `
+                                        <button type="button" class="sby-grade-tab${isSel ? ' active' : ''}${hasActive ? ' has-active-room' : ''}" data-grade-tab="${esc(g.key)}" role="tab" aria-selected="${isSel ? 'true' : 'false'}">
+                                            <span>${esc(g.label)}</span>
+                                            <span class="sby-grade-cnt">${g.classes.length}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                                ${gradeGroups.length > 1 ? `
+                                    <button type="button" class="sby-grade-tab${state.rosterGradeFilter === 'ALL' ? ' active' : ''}" data-grade-tab="ALL" role="tab" aria-selected="${state.rosterGradeFilter === 'ALL' ? 'true' : 'false'}">
+                                        <span>ทั้งหมด</span>
+                                        <span class="sby-grade-cnt">${sortedClasses.length}</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+                            <div class="sby-room-search-wrap">
+                                <i class="fas fa-magnifying-glass sby-rs-ic"></i>
+                                <input type="text" id="roster-class-search" class="sby-room-search" value="${esc(state.rosterSearchQuery || '')}" placeholder="ค้นหาห้อง เช่น 3/5, ม.4..." autocomplete="off">
+                                <button type="button" id="roster-class-search-clear" class="sby-room-search-clear" title="ล้างคำค้นหา" style="display:${state.rosterSearchQuery ? 'inline-flex' : 'none'};">
+                                    <i class="fas fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="roster-room-area">
+                            ${renderRoomAreaHtml(state.rosterSearchQuery)}
+                        </div>
+                    </div>
+                ` : ''}
 
                 ${activeClass ? `
                     <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;padding:12px 16px;border-radius:12px;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
@@ -1092,13 +1258,55 @@
             });
         };
 
-        // Event: Switch active class
-        container.querySelectorAll('[data-select-class]').forEach((btn) => {
+        // Event: Bind room chip clicks (ใช้ซ้ำได้เมื่อพิมพ์ค้นหาแบบสด)
+        const bindRoomChipEvents = (rootEl) => {
+            if (!rootEl) return;
+            rootEl.querySelectorAll('[data-select-class]').forEach((btn) => {
+                btn.onclick = () => {
+                    const cid = btn.getAttribute('data-select-class');
+                    state.activeClassId = cid;
+                    const chosen = sortedClasses.find((c) => c.id === cid);
+                    if (chosen && state.rosterGradeFilter !== 'ALL') {
+                        state.rosterGradeFilter = parseClassLevel(chosen.name).groupKey;
+                    }
+                    state.rosterSearchQuery = '';
+                    renderRosterTab(container);
+                };
+            });
+        };
+        const roomAreaEl = document.getElementById('roster-room-area');
+        bindRoomChipEvents(roomAreaEl);
+
+        // Event: Switch grade tab
+        container.querySelectorAll('[data-grade-tab]').forEach((btn) => {
             btn.onclick = () => {
-                state.activeClassId = btn.getAttribute('data-select-class');
+                state.rosterGradeFilter = btn.getAttribute('data-grade-tab');
+                state.rosterSearchQuery = '';
                 renderRosterTab(container);
             };
         });
+
+        // Event: Live search across all rooms without losing input focus
+        const roomSearchInput = document.getElementById('roster-class-search');
+        const roomSearchClear = document.getElementById('roster-class-search-clear');
+        if (roomSearchInput && roomAreaEl) {
+            const applyRoomSearch = (val) => {
+                state.rosterSearchQuery = val;
+                if (roomSearchClear) {
+                    roomSearchClear.style.display = val.trim() ? 'inline-flex' : 'none';
+                }
+                roomAreaEl.innerHTML = renderRoomAreaHtml(val);
+                bindRoomChipEvents(roomAreaEl);
+            };
+            roomSearchInput.oninput = (e) => applyRoomSearch(e.target.value);
+            if (roomSearchClear) {
+                roomSearchClear.onclick = () => {
+                    roomSearchInput.value = '';
+                    applyRoomSearch('');
+                    roomSearchInput.focus();
+                };
+            }
+        }
 
         // Event: Pull classes selectively from Admin central roster
         const pullAdminBtn = document.getElementById('btn-pull-admin-roster');
@@ -1132,6 +1340,8 @@
                     };
                     state.roster.classes.push(newCls);
                     state.activeClassId = newCls.id;
+                    state.rosterGradeFilter = parseClassLevel(newCls.name).groupKey;
+                    state.rosterSearchQuery = '';
                     await pushCloudRoster();
                     renderRosterTab(container);
                 }
@@ -1257,8 +1467,11 @@
                     confirmButtonColor: '#be123c',
                 });
                 if (!confirmRes.isConfirmed) return;
+                const prevGrade = parseClassLevel(activeClass.name).groupKey;
                 state.roster.classes = state.roster.classes.filter((c) => c.id !== activeClass.id);
-                state.activeClassId = state.roster.classes[0]?.id || '';
+                const remainingSorted = [...state.roster.classes].sort(compareClassNames);
+                const sameGradeNext = remainingSorted.find((c) => parseClassLevel(c.name).groupKey === prevGrade);
+                state.activeClassId = (sameGradeNext || remainingSorted[0])?.id || '';
                 await pushCloudRoster();
                 renderRosterTab(container);
             };
@@ -1351,6 +1564,9 @@
             if (res.isConfirmed && res.value) {
                 activeClass.name = res.value.name;
                 activeClass.note = res.value.note;
+                if (state.rosterGradeFilter !== 'ALL') {
+                    state.rosterGradeFilter = parseClassLevel(activeClass.name).groupKey;
+                }
                 await pushCloudRoster();
                 renderRosterTab(container);
                 Swal.fire({
@@ -1420,7 +1636,14 @@
             }
         });
 
-        if (firstTouchedId) state.activeClassId = firstTouchedId;
+        if (firstTouchedId) {
+            state.activeClassId = firstTouchedId;
+            const touched = state.roster.classes.find((c) => c.id === firstTouchedId);
+            if (touched) {
+                state.rosterGradeFilter = parseClassLevel(touched.name).groupKey;
+                state.rosterSearchQuery = '';
+            }
+        }
         return { addedClasses, updatedClasses, totalStudents };
     }
 
@@ -1464,43 +1687,59 @@
             return;
         }
 
+        const { sorted: sortedAdminClasses, groups: adminGradeGroups } = groupClassesByGrade(adminClasses);
+        adminClasses = sortedAdminClasses;
+        const defaultAdmGrade = adminGradeGroups.length > 1 ? adminGradeGroups[0].key : 'ALL';
+
         const myClasses = state.roster.classes || [];
         const hasExisting = (cls) => myClasses.some((c) => c.id === cls.id || c.name.trim() === String(cls.name || '').trim());
 
         const res = await Swal.fire({
             title: 'ดึงรายชื่อนักเรียนจากฐานข้อมูลกลาง (Admin)',
-            width: 680,
+            width: 780,
             html: `
                 <div style="text-align:left;font-size:13.5px;">
                     <p style="margin:0 0 10px;color:#475569;">
-                        เลือกห้องเรียนที่ต้องการดึงเข้าสู่บัญชีของคุณครู (พบทั้งหมด <b>${adminClasses.length}</b> ห้องเรียน)
+                        เลือกห้องเรียนที่ต้องการดึงเข้าสู่บัญชีของคุณครู (พบทั้งหมด <b>${adminClasses.length}</b> ห้องเรียน • ${adminGradeGroups.length} ระดับชั้น)
                         <br><small style="color:#0284c7;">* หากเลือกห้องที่มีอยู่แล้ว ระบบจะอัปเดตข้อมูลตามเลขประจำตัวนักเรียนโดยคงแต้มและประวัติเดิมไว้</small>
                     </p>
+                    ${adminGradeGroups.length > 1 ? `
+                        <div class="sby-adm-grade-tabs" id="adm-grade-tabs">
+                            ${adminGradeGroups.map((g) => `
+                                <button type="button" class="sby-adm-grade-btn${g.key === defaultAdmGrade ? ' active' : ''}" data-adm-grade="${esc(g.key)}">
+                                    ${esc(g.label)} <span class="adm-g-cnt">(${g.classes.length})</span>
+                                </button>
+                            `).join('')}
+                            <button type="button" class="sby-adm-grade-btn${defaultAdmGrade === 'ALL' ? ' active' : ''}" data-adm-grade="ALL">
+                                ทั้งหมด (${adminClasses.length})
+                            </button>
+                        </div>
+                    ` : ''}
                     <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
-                        <input id="adm-cls-search" type="text" placeholder="ค้นหาชื่อห้อง เช่น ม.2, ม.4..." style="flex:1 1 200px;padding:7px 11px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13.5px;">
-                        <button type="button" id="adm-cls-sel-all" class="sby-btn sby-btn-outline sby-btn-sm">เลือกทั้งหมด</button>
+                        <input id="adm-cls-search" type="text" placeholder="ค้นหาชื่อห้อง เช่น 3/5, ม.4..." style="flex:1 1 200px;padding:7px 11px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13.5px;">
+                        <button type="button" id="adm-cls-sel-all" class="sby-btn sby-btn-outline sby-btn-sm">เลือกทั้งหมดในหน้านี้</button>
                         <button type="button" id="adm-cls-sel-none" class="sby-btn sby-btn-outline sby-btn-sm">ล้างการเลือก</button>
                         <span id="adm-cls-count" style="font-size:12.5px;font-weight:700;color:#0d257c;">เลือกแล้ว 0 ห้อง</span>
                     </div>
-                    <div id="adm-cls-list" style="max-height:320px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:10px;padding:6px;background:#f8fafc;display:flex;flex-direction:column;gap:6px;">
+                    <div id="adm-cls-list" class="sby-adm-grid">
                         ${adminClasses.map((cls, idx) => {
                             const exists = hasExisting(cls);
                             const count = (cls.students || []).length;
+                            const gKey = parseClassLevel(cls.name).groupKey;
                             return `
-                                <label data-cls-row="${esc(String(cls.name || '').toLowerCase())} ${esc(String(cls.note || '').toLowerCase())}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;background:#ffffff;border:1px solid #e2e8f0;cursor:pointer;">
-                                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                                        <input type="checkbox" class="adm-cls-chk" value="${idx}" style="width:18px;height:18px;accent-color:#0d257c;cursor:pointer;">
-                                        <div style="min-width:0;">
-                                            <div style="font-weight:700;color:#07164a;font-size:14.5px;">
-                                                ห้อง ${esc(cls.name)}
-                                                <span style="font-weight:600;color:#64748b;font-size:12.5px;margin-left:6px;">(${count} คน)</span>
-                                            </div>
-                                            ${cls.note || cls.ownerName ? `<div style="font-size:12px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cls.note ? `${esc(cls.note)} • ` : ''}โดย ${esc(cls.ownerName || 'Admin')}</div>` : ''}
+                                <label class="sby-adm-card" data-cls-row="${esc(String(cls.name || '').toLowerCase())} ${esc(String(cls.note || '').toLowerCase())}" data-cls-grade="${esc(gKey)}" style="display:${defaultAdmGrade === 'ALL' || gKey === defaultAdmGrade ? 'flex' : 'none'};">
+                                    <input type="checkbox" class="adm-cls-chk" value="${idx}" data-chk-grade="${esc(gKey)}" style="width:17px;height:17px;accent-color:#0d257c;cursor:pointer;flex-shrink:0;">
+                                    <div style="min-width:0;flex:1;">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                                            <span style="font-weight:800;color:#07164a;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(cls.name)}</span>
+                                            <span style="font-weight:600;color:#64748b;font-size:12px;flex-shrink:0;">${count} คน</span>
+                                        </div>
+                                        <div style="margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                                            <span class="sby-badge ${exists ? 'sby-badge-amber' : 'sby-badge-green'}" style="font-size:10.5px;padding:1px 6px;">
+                                                ${exists ? 'มีแล้ว (อัปเดต)' : 'ห้องใหม่'}
+                                            </span>
                                         </div>
                                     </div>
-                                    <span class="sby-badge ${exists ? 'sby-badge-amber' : 'sby-badge-green'}" style="flex-shrink:0;">
-                                        ${exists ? 'มีห้องนี้แล้ว (อัปเดต)' : 'ห้องใหม่'}
-                                    </span>
                                 </label>
                             `;
                         }).join('')}
@@ -1516,12 +1755,48 @@
                 const searchEl = popup.querySelector('#adm-cls-search');
                 const rows = Array.from(popup.querySelectorAll('[data-cls-row]'));
                 const chks = Array.from(popup.querySelectorAll('.adm-cls-chk'));
+                const gradeBtns = Array.from(popup.querySelectorAll('[data-adm-grade]'));
+                let curAdmGrade = defaultAdmGrade;
+
+                const applyFilter = () => {
+                    const q = searchEl.value.trim().toLowerCase();
+                    rows.forEach((row) => {
+                        const hay = row.getAttribute('data-cls-row') || '';
+                        const rowGrade = row.getAttribute('data-cls-grade') || '';
+                        const visible = q ? hay.includes(q) : (curAdmGrade === 'ALL' || rowGrade === curAdmGrade);
+                        row.style.display = visible ? 'flex' : 'none';
+                    });
+                };
 
                 const updateCount = () => {
                     const n = chks.filter((c) => c.checked).length;
                     if (countEl) countEl.textContent = `เลือกแล้ว ${n} ห้อง`;
+                    chks.forEach((cb) => {
+                        const card = cb.closest('.sby-adm-card');
+                        if (card) card.classList.toggle('checked', cb.checked);
+                    });
+                    // อัปเดตจำนวนที่เลือกในแต่ละปุ่มระดับชั้น
+                    gradeBtns.forEach((btn) => {
+                        const gk = btn.getAttribute('data-adm-grade');
+                        if (gk === 'ALL') return;
+                        const cntSpan = btn.querySelector('.adm-g-cnt');
+                        if (!cntSpan) return;
+                        const gChks = chks.filter((c) => c.getAttribute('data-chk-grade') === gk);
+                        const gSel = gChks.filter((c) => c.checked).length;
+                        cntSpan.textContent = gSel > 0 ? `(${gSel}/${gChks.length})` : `(${gChks.length})`;
+                    });
                 };
+
                 chks.forEach((c) => c.addEventListener('change', updateCount));
+
+                gradeBtns.forEach((btn) => {
+                    btn.onclick = () => {
+                        curAdmGrade = btn.getAttribute('data-adm-grade');
+                        gradeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+                        searchEl.value = '';
+                        applyFilter();
+                    };
+                });
 
                 popup.querySelector('#adm-cls-sel-all').onclick = () => {
                     rows.forEach((row) => {
@@ -1536,13 +1811,7 @@
                     chks.forEach((cb) => { cb.checked = false; });
                     updateCount();
                 };
-                searchEl.oninput = () => {
-                    const q = searchEl.value.trim().toLowerCase();
-                    rows.forEach((row) => {
-                        const hay = row.getAttribute('data-cls-row') || '';
-                        row.style.display = !q || hay.includes(q) ? 'flex' : 'none';
-                    });
-                };
+                searchEl.oninput = applyFilter;
             },
             preConfirm: () => {
                 const checked = Array.from(document.querySelectorAll('.adm-cls-chk:checked')).map((c) => Number(c.value));
