@@ -387,40 +387,273 @@
                 border-radius: 50%;
                 padding: 1px;
             }
-            #sby-portal-ribbon .sby-app-switcher {
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                overflow-x: auto;
-                scrollbar-width: none;
-                min-width: 0;
-            }
-            #sby-portal-ribbon .sby-app-switcher::-webkit-scrollbar {
-                display: none;
-            }
-            #sby-portal-ribbon .sby-app-pill {
+            /* ปุ่ม Dropdown สลับโปรแกรม (App Launcher) */
+            #sby-portal-ribbon .sby-launcher-btn {
                 display: inline-flex;
                 align-items: center;
-                gap: 5px;
-                color: rgba(255,255,255,0.85);
-                text-decoration: none;
-                padding: 4px 9px;
-                border-radius: 6px;
-                font-size: 12.5px;
-                font-weight: 500;
-                white-space: nowrap;
-                flex-shrink: 0;
-                transition: all 0.15s ease;
+                gap: 7px;
+                background: rgba(255,255,255,0.14);
+                color: #ffffff;
+                border: 1px solid rgba(255,255,255,0.28);
+                padding: 3px 10px 3px 8px;
+                border-radius: 8px;
+                font-family: 'Sarabun', sans-serif;
+                font-size: 13px;
+                font-weight: 700;
+                line-height: 1.2;
+                cursor: pointer;
+                min-width: 0;
+                max-width: 340px;
+                transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+                box-sizing: border-box;
             }
-            #sby-portal-ribbon .sby-app-pill:hover {
-                background: rgba(255,255,255,0.16);
-                color: #fff;
+            #sby-portal-ribbon .sby-launcher-btn:hover {
+                background: rgba(255,255,255,0.24);
+                color: #ffffff;
             }
-            #sby-portal-ribbon .sby-app-pill.active {
+            #sby-portal-ribbon .sby-launcher-btn.open {
                 background: #ffffff;
                 color: #001a66;
+                border-color: #ffffff;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+            }
+            #sby-portal-ribbon .sby-launcher-grip {
+                font-size: 13px;
+                opacity: 0.9;
+                flex-shrink: 0;
+            }
+            #sby-portal-ribbon .sby-launcher-cur-ic {
+                width: 22px;
+                height: 22px;
+                border-radius: 6px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #ffffff;
+                font-size: 11px;
+                flex-shrink: 0;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+            }
+            #sby-portal-ribbon .sby-launcher-cur-name {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                min-width: 0;
+            }
+            #sby-portal-ribbon .sby-launcher-count {
+                font-size: 11px;
                 font-weight: 700;
-                box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+                padding: 1px 6px;
+                border-radius: 99px;
+                background: rgba(255,255,255,0.2);
+                color: #ffffff;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            #sby-portal-ribbon .sby-launcher-btn.open .sby-launcher-count {
+                background: #e0e7ff;
+                color: #1e3a8a;
+            }
+            #sby-portal-ribbon .sby-launcher-caret {
+                font-size: 11px;
+                opacity: 0.85;
+                flex-shrink: 0;
+                transition: transform 0.18s ease;
+            }
+            #sby-portal-ribbon .sby-launcher-btn.open .sby-launcher-caret {
+                transform: rotate(180deg);
+            }
+            /* แผงตารางการ์ดเลือกสื่อการสอน (App Launcher Panel) */
+            #sby-launcher-panel {
+                position: fixed;
+                top: calc(var(--sby-ribbon-h) + 6px);
+                left: 14px;
+                width: 600px;
+                max-width: calc(100vw - 24px);
+                max-height: calc(100vh - var(--sby-ribbon-h) - 18px);
+                background: #ffffff;
+                color: #0f172a;
+                border: 1px solid #cbd5e1;
+                border-radius: 14px;
+                box-shadow: 0 18px 42px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.1);
+                z-index: 1060;
+                font-family: 'Sarabun', sans-serif;
+                display: none;
+                flex-direction: column;
+                overflow: hidden;
+                box-sizing: border-box;
+                user-select: none;
+            }
+            #sby-launcher-panel.open {
+                display: flex;
+                animation: sbyLauncherDrop 0.14s ease-out;
+            }
+            @keyframes sbyLauncherDrop {
+                from { opacity: 0; transform: translateY(-6px) scale(0.99); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            #sby-launcher-panel * {
+                box-sizing: border-box;
+            }
+            #sby-launcher-panel .sby-lp-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 11px 14px;
+                background: #f8fafc;
+                border-bottom: 1px solid #e2e8f0;
+                flex-shrink: 0;
+                flex-wrap: wrap;
+            }
+            #sby-launcher-panel .sby-lp-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 14px;
+                font-weight: 800;
+                color: #001a66;
+            }
+            #sby-launcher-panel .sby-lp-total {
+                font-size: 11.5px;
+                font-weight: 700;
+                padding: 2px 8px;
+                border-radius: 99px;
+                background: #dbeafe;
+                color: #1d4ed8;
+            }
+            #sby-launcher-panel .sby-lp-search-wrap {
+                position: relative;
+                flex: 1 1 180px;
+                max-width: 240px;
+            }
+            #sby-launcher-panel .sby-lp-search-wrap i {
+                position: absolute;
+                left: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #64748b;
+                font-size: 12px;
+                pointer-events: none;
+            }
+            #sby-launcher-panel .sby-lp-search {
+                width: 100%;
+                padding: 5px 10px 5px 30px;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                font-family: 'Sarabun', sans-serif;
+                font-size: 13px;
+                color: #0f172a;
+                background: #ffffff;
+                outline: none;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            }
+            #sby-launcher-panel .sby-lp-search:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+            }
+            #sby-launcher-panel .sby-lp-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+                padding: 12px;
+                overflow-y: auto;
+                flex: 1 1 auto;
+            }
+            #sby-launcher-panel .sby-lp-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 10px;
+                border-radius: 10px;
+                border: 1px solid #e2e8f0;
+                background: #ffffff;
+                text-decoration: none;
+                color: #0f172a;
+                transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+            }
+            #sby-launcher-panel .sby-lp-item:hover {
+                background: #f8fafc;
+                border-color: #94a3b8;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            }
+            #sby-launcher-panel .sby-lp-item.active {
+                background: #eff6ff;
+                border-color: #2563eb;
+                box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18);
+            }
+            #sby-launcher-panel .sby-lp-ic {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                color: #ffffff;
+                font-size: 16px;
+                flex-shrink: 0;
+                box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+            }
+            #sby-launcher-panel .sby-lp-txt {
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+            #sby-launcher-panel .sby-lp-name {
+                font-size: 13px;
+                font-weight: 700;
+                color: #0f172a;
+                line-height: 1.3;
+                word-break: break-word;
+            }
+            #sby-launcher-panel .sby-lp-sub {
+                font-size: 11.5px;
+                color: #64748b;
+                line-height: 1.2;
+            }
+            #sby-launcher-panel .sby-lp-badge-active {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                width: fit-content;
+                font-size: 11px;
+                font-weight: 700;
+                color: #1d4ed8;
+                background: #dbeafe;
+                padding: 1px 7px;
+                border-radius: 99px;
+            }
+            #sby-launcher-panel .sby-lp-empty {
+                display: none;
+                padding: 24px 14px;
+                text-align: center;
+                color: #64748b;
+                font-size: 13.5px;
+            }
+            #sby-launcher-panel .sby-lp-foot {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 9px 14px;
+                background: #f8fafc;
+                border-top: 1px solid #e2e8f0;
+                font-size: 12px;
+                color: #64748b;
+                flex-shrink: 0;
+            }
+            #sby-launcher-panel .sby-lp-home-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                color: #1d4ed8;
+                font-weight: 700;
+                text-decoration: none;
+            }
+            #sby-launcher-panel .sby-lp-home-link:hover {
+                text-decoration: underline;
             }
             #sby-portal-ribbon .sby-sync-badge {
                 display: inline-flex;
@@ -492,14 +725,40 @@
             @media (max-width: 1120px) {
                 #sby-portal-ribbon .sby-teacher-tag { display: none; }
             }
-            @media (max-width: 920px) {
-                #sby-portal-ribbon .sby-app-switcher { display: none; }
+            @media (max-width: 860px) {
+                #sby-portal-ribbon .sby-home-btn span { display: none; }
+                #sby-portal-ribbon .sby-roster-btn span { display: none; }
+                #sby-portal-ribbon .sby-launcher-btn { max-width: 240px; }
             }
-            /* ซ่อนแถบ Portal อัตโนมัติในโหมดฉายเต็มจอและขณะพิมพ์ */
+            @media (max-width: 640px) {
+                #sby-launcher-panel .sby-lp-grid {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+                #sby-launcher-panel .sby-lp-search-wrap {
+                    max-width: none;
+                    flex-basis: 100%;
+                }
+            }
+            @media (max-width: 560px) {
+                #sby-portal-ribbon { padding: 0 8px; gap: 6px; }
+                #sby-portal-ribbon .sby-launcher-count { display: none; }
+                #sby-portal-ribbon .sby-sync-badge span { display: none; }
+                #sby-portal-ribbon .sby-launcher-btn { max-width: 185px; }
+            }
+            @media (max-width: 420px) {
+                #sby-launcher-panel .sby-lp-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+            /* ซ่อนแถบ Portal และแผงสลับโปรแกรมอัตโนมัติในโหมดฉายเต็มจอและขณะพิมพ์ */
             body.stage-on #sby-portal-ribbon,
             body.game-fs #sby-portal-ribbon,
             body.stage-full #sby-portal-ribbon,
-            :fullscreen #sby-portal-ribbon {
+            :fullscreen #sby-portal-ribbon,
+            body.stage-on #sby-launcher-panel,
+            body.game-fs #sby-launcher-panel,
+            body.stage-full #sby-launcher-panel,
+            :fullscreen #sby-launcher-panel {
                 display: none !important;
             }
             :fullscreen body.sby-has-ribbon,
@@ -518,7 +777,7 @@
             }
             @media print {
                 body.sby-has-ribbon { padding-top: 0 !important; }
-                #sby-portal-ribbon, #sby-sb-home-wrap { display: none !important; }
+                #sby-portal-ribbon, #sby-launcher-panel, #sby-sb-home-wrap { display: none !important; }
             }
         `;
         document.head.appendChild(style);
@@ -536,14 +795,13 @@
                     <i class="fas fa-house"></i>
                     <span>หน้าหลักศูนย์สื่อฯ สบ.</span>
                 </a>
-                <nav class="sby-app-switcher" aria-label="สลับสื่อการสอน">
-                    ${APPS_META.map((a) => `
-                        <a href="${a.path}" class="sby-app-pill${a.id === currentApp.id ? ' active' : ''}" title="${a.name}">
-                            <i class="fas ${a.icon}"></i>
-                            <span>${a.short}</span>
-                        </a>
-                    `).join('')}
-                </nav>
+                <button type="button" class="sby-launcher-btn" id="sby-launcher-btn" aria-haspopup="true" aria-expanded="false" aria-controls="sby-launcher-panel" title="คลิกเพื่อสลับไปสื่อการสอนอื่นทั้งหมด (${APPS_META.length} ระบบ)">
+                    <i class="fas fa-grip sby-launcher-grip"></i>
+                    <span class="sby-launcher-cur-ic" style="background:${currentApp.color}"><i class="fas ${currentApp.icon}"></i></span>
+                    <span class="sby-launcher-cur-name">${currentApp.name}</span>
+                    <span class="sby-launcher-count">${APPS_META.length} สื่อ</span>
+                    <i class="fas fa-chevron-down sby-launcher-caret"></i>
+                </button>
             </div>
             <div class="sby-rb-right">
                 <button type="button" class="sby-roster-btn" id="sby-pull-roster-btn" title="ดึงรายชื่อนักเรียนและข้อมูลโรงเรียนจากฐานข้อมูลกลาง">
@@ -555,7 +813,129 @@
             </div>
         `;
         document.body.insertBefore(bar, document.body.firstChild);
+
+        const panel = document.createElement('div');
+        panel.id = 'sby-launcher-panel';
+        panel.setAttribute && panel.setAttribute('role', 'menu');
+        panel.setAttribute && panel.setAttribute('aria-label', 'เลือกสื่อการสอน');
+        panel.innerHTML = `
+            <div class="sby-lp-head">
+                <div class="sby-lp-title">
+                    <i class="fas fa-grip"></i>
+                    <span>สลับสื่อการสอน</span>
+                    <span class="sby-lp-total">${APPS_META.length} ระบบ</span>
+                </div>
+                <div class="sby-lp-search-wrap">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="search" id="sby-launcher-search" class="sby-lp-search" placeholder="ค้นหาสื่อการสอน..." autocomplete="off">
+                </div>
+            </div>
+            <div class="sby-lp-grid" id="sby-launcher-grid">
+                ${APPS_META.map((a) => {
+                    const isActive = a.id === currentApp.id;
+                    return `
+                        <a href="${a.path}" class="sby-lp-item${isActive ? ' active' : ''}" data-sby-search="${(a.name + ' ' + a.short + ' ' + a.slug).toLowerCase()}" title="${a.name}" role="menuitem">
+                            <span class="sby-lp-ic" style="background:${a.color}"><i class="fas ${a.icon}"></i></span>
+                            <span class="sby-lp-txt">
+                                <span class="sby-lp-name">${a.name}</span>
+                                ${isActive
+                                    ? '<span class="sby-lp-badge-active"><i class="fas fa-check"></i> กำลังใช้งาน</span>'
+                                    : `<span class="sby-lp-sub">${a.short}</span>`}
+                            </span>
+                        </a>
+                    `;
+                }).join('')}
+            </div>
+            <div class="sby-lp-empty" id="sby-launcher-empty">ไม่พบสื่อการสอนที่ตรงกับคำค้นหา</div>
+            <div class="sby-lp-foot">
+                <span>โรงเรียนส่วนบุญโญปถัมภ์ ลำพูน</span>
+                <a href="/index.html" class="sby-lp-home-link"><i class="fas fa-house"></i> กลับหน้าหลัก &amp; คู่มือทั้งหมด</a>
+            </div>
+        `;
+        document.body.insertBefore(panel, bar.nextSibling || null);
+
         statusBadgeEl = document.getElementById('sby-sync-badge');
+
+        // ควบคุมการเปิด/ปิดแผงสลับสื่อการสอน (App Launcher Dropdown)
+        const launcherBtn = document.getElementById('sby-launcher-btn');
+        const launcherSearch = document.getElementById('sby-launcher-search');
+        const launcherEmpty = document.getElementById('sby-launcher-empty');
+
+        function positionLauncherPanel() {
+            if (!launcherBtn || !panel || typeof launcherBtn.getBoundingClientRect !== 'function') return;
+            const rect = launcherBtn.getBoundingClientRect();
+            const vw = window.innerWidth || 1024;
+            const panelW = Math.min(600, vw - 24);
+            const left = Math.max(12, Math.min(rect.left, vw - panelW - 12));
+            panel.style.left = `${left}px`;
+        }
+
+        function setLauncherOpen(open) {
+            if (!launcherBtn || !panel) return;
+            const isOpen = !!open;
+            if (panel.classList) panel.classList.toggle('open', isOpen);
+            if (launcherBtn.classList) launcherBtn.classList.toggle('open', isOpen);
+            if (launcherBtn.setAttribute) launcherBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (isOpen) {
+                positionLauncherPanel();
+                if (launcherSearch) {
+                    launcherSearch.value = '';
+                    filterLauncherItems('');
+                }
+            }
+        }
+
+        function filterLauncherItems(query) {
+            if (!panel || typeof panel.querySelectorAll !== 'function') return;
+            const q = String(query || '').trim().toLowerCase();
+            let visibleCount = 0;
+            panel.querySelectorAll('.sby-lp-item').forEach((item) => {
+                const hay = (item.getAttribute && item.getAttribute('data-sby-search')) || '';
+                const matched = !q || hay.includes(q);
+                item.style.display = matched ? '' : 'none';
+                if (matched) visibleCount++;
+            });
+            if (launcherEmpty) {
+                launcherEmpty.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+        }
+
+        if (launcherBtn && panel) {
+            launcherBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const nowOpen = !(panel.classList && panel.classList.contains('open'));
+                setLauncherOpen(nowOpen);
+            });
+            panel.addEventListener && panel.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+            if (launcherSearch) {
+                launcherSearch.addEventListener('input', (e) => filterLauncherItems(e.target.value));
+                // ป้องกันคีย์ลัดของเกม (เช่น Buzzer / Team Quiz) ทำงานขณะพิมพ์ค้นหาชื่อโปรแกรม
+                ['keydown', 'keyup', 'keypress'].forEach((ev) => {
+                    launcherSearch.addEventListener(ev, (e) => {
+                        if (ev === 'keydown' && e.key === 'Escape') {
+                            setLauncherOpen(false);
+                        }
+                        e.stopPropagation();
+                    });
+                });
+            }
+            document.addEventListener('click', () => {
+                if (panel.classList && panel.classList.contains('open')) setLauncherOpen(false);
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && panel.classList && panel.classList.contains('open')) {
+                    setLauncherOpen(false);
+                    e.stopPropagation();
+                }
+            });
+            if (window.addEventListener) {
+                window.addEventListener('resize', () => {
+                    if (panel.classList && panel.classList.contains('open')) positionLauncherPanel();
+                });
+            }
+        }
 
         // แทรกเมนูลิงก์ "กลับหน้าหลักศูนย์สื่อการสอน สบ." ไว้ด้านบนของแถบเมนูด้านซ้าย (.app-sidebar)
         const sidebar = document.querySelector && document.querySelector('.app-sidebar');
